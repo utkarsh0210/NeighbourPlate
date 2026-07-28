@@ -65,3 +65,10 @@ app.include_router(ratings.router)
 def health_check():
     """Simple liveness endpoint for uptime monitors / hosting platform health checks."""
     return {"status": "ok", "environment": settings.environment}
+
+
+@app.get("/")
+async def root():
+    return {
+        "message": "NeighbourPlate API is running!"
+    }
