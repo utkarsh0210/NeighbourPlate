@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import TimestampedBase
@@ -44,6 +44,14 @@ class User(TimestampedBase):
     reliability_score: Mapped[float] = mapped_column(Float, default=100.0)
     is_order_restricted: Mapped[bool] = mapped_column(Boolean, default=False)
     restricted_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Rolling strike counter for the no-show/late-cancellation window. Tracked
+    # as explicit counters (rather than re-querying Order history by
+    # timestamp on every check) to avoid datetime-comparison edge cases that
+    # vary subtly across SQLite/Postgres and OS platforms — see
+    # app/services/reliability.py for the full explanation.
+    active_strikes: Mapped[int] = mapped_column(Integer, default=0)
+    first_active_strike_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     society: Mapped["Society"] = relationship(back_populates="users")
     meals_cooked: Mapped[list["Meal"]] = relationship(back_populates="cook", foreign_keys="Meal.cook_id")

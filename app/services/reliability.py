@@ -5,8 +5,19 @@ Implements the strike system discussed in the product design:
 - Buyers start at a reliability_score of 100.
 - Late cancellations and no-shows reduce the score; advance cancellations
   barely affect it.
-- Repeated no-shows within NO_SHOW_STRIKE_WINDOW_DAYS trigger a temporary
-  ordering restriction (NO_SHOW_RESTRICTION_DAYS).
+- Repeated no-shows/late-cancellations within NO_SHOW_STRIKE_WINDOW_DAYS
+  trigger a temporary ordering restriction (NO_SHOW_RESTRICTION_DAYS).
+
+Strikes are tracked as an explicit counter on the User model
+(active_strikes / first_active_strike_at) rather than being recomputed by
+querying and filtering Order history by timestamp on every check. This is
+deliberate: comparing Python datetimes against DB-stored timestamps in a
+WHERE clause is subtly fragile across database backends (SQLite stores
+timestamps as text with platform/version-dependent formatting; Postgres
+handles it differently) and caused a real, hard-to-reproduce bug where the
+strike count silently came up short on some platforms. An explicit counter,
+updated in application code, sidesteps that whole class of bug and is also
+simply cheaper — no re-scanning order history on every order placement.
 
 Kept as a standalone service (not baked into the Order router) so the
 scoring rules can evolve independently of the request/response layer,
@@ -19,7 +30,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core.time_utils import ensure_aware
-from app.models.order import Order, OrderStatus
+from app.models.order import Order
 from app.models.user import User
 
 # Score deltas — tuned conservatively; adjust based on real-world behavior.
@@ -53,44 +64,49 @@ def record_cancellation(db: Session, order: Order, pickup_start: datetime) -> No
     buyer = order.buyer
     if minutes_to_pickup <= LATE_CANCELLATION_THRESHOLD_MINUTES:
         buyer.reliability_score = _clamp_score(buyer.reliability_score + SCORE_LATE_CANCEL_PENALTY)
+        _register_strike(buyer)
     else:
+        # Advance cancellations are barely penalized and don't count as a strike —
+        # cancelling early is exactly the behavior we want to encourage.
         buyer.reliability_score = _clamp_score(buyer.reliability_score + SCORE_ADVANCE_CANCEL_PENALTY)
 
     db.add(buyer)
-    _apply_strike_check(db, buyer)
 
 
 def record_no_show(db: Session, order: Order) -> None:
     """Call when a cook marks a buyer as a no-show at pickup time."""
     buyer = order.buyer
     buyer.reliability_score = _clamp_score(buyer.reliability_score + SCORE_NO_SHOW_PENALTY)
+    _register_strike(buyer)
     db.add(buyer)
-    _apply_strike_check(db, buyer)
 
 
-def _apply_strike_check(db: Session, buyer: User) -> None:
+def _register_strike(buyer: User) -> None:
     """
-    Count no-shows and late cancellations within the strike window.
-    If the buyer has hit the strike limit, apply a temporary restriction.
-    """
-    window_start = datetime.now(timezone.utc) - timedelta(days=settings.no_show_strike_window_days)
+    Increment the buyer's rolling strike counter and apply a temporary
+    restriction if they've hit the limit.
 
-    strike_count = (
-        db.query(Order)
-        .filter(
-            Order.buyer_id == buyer.id,
-            Order.status.in_([OrderStatus.NO_SHOW, OrderStatus.CANCELLED]),
-            Order.updated_at >= window_start,
-        )
-        .count()
+    The window is tracked by `first_active_strike_at`: if the most recent
+    strike happened longer ago than the strike window allows, the counter
+    resets (treat it as a fresh window) instead of accumulating forever.
+    """
+    now = datetime.now(timezone.utc)
+    window = timedelta(days=settings.no_show_strike_window_days)
+
+    window_has_expired = (
+        buyer.first_active_strike_at is not None
+        and now - ensure_aware(buyer.first_active_strike_at) > window
     )
 
-    if strike_count >= settings.no_show_strike_limit:
+    if buyer.active_strikes == 0 or window_has_expired:
+        buyer.active_strikes = 1
+        buyer.first_active_strike_at = now
+    else:
+        buyer.active_strikes += 1
+
+    if buyer.active_strikes >= settings.no_show_strike_limit:
         buyer.is_order_restricted = True
-        buyer.restricted_until = datetime.now(timezone.utc) + timedelta(
-            days=settings.no_show_restriction_days
-        )
-        db.add(buyer)
+        buyer.restricted_until = now + timedelta(days=settings.no_show_restriction_days)
 
 
 def is_currently_restricted(buyer: User) -> bool:
@@ -101,5 +117,9 @@ def is_currently_restricted(buyer: User) -> bool:
         # Restriction has expired — caller is responsible for persisting this change.
         buyer.is_order_restricted = False
         buyer.restricted_until = None
+        # Also reset the strike counter so they get a genuinely clean slate,
+        # not an immediate re-restriction on their very next strike.
+        buyer.active_strikes = 0
+        buyer.first_active_strike_at = None
         return False
     return True

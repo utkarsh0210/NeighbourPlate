@@ -79,4 +79,28 @@ alembic/                  Migration environment, wired to app.config
 - **Database**: Neon or Supabase (already set up above) — no separate deployment needed.
 
 ## Testing
-The core flows (registration, meal posting, ordering, reconfirmation, no-show scoring, ratings, permission boundaries) have been manually verified end-to-end using FastAPI's `TestClient`. Formal `pytest` test files are a good next step before adding more features.
+
+There are two separate ways to test this backend, for two different purposes:
+
+### 1. Automated test suite (`tests/`) — for development
+Runs against an isolated in-memory SQLite database, so it never touches your real data. Use this while making code changes.
+```bash
+pip install pytest
+pytest tests/ -v
+```
+
+### 2. Live smoke test (`scripts/smoke_test.py`) — for checking your running server
+Exercises every endpoint over real HTTP against a server you already have running (e.g. against your actual Neon Postgres database). Use this after `uvicorn app.main:app --reload` to sanity-check the whole API end-to-end, including against a real deployment.
+
+```bash
+pip install requests
+# 1. Make sure a Society row exists in your DB — there's no API endpoint to create one:
+#    INSERT INTO societies (name, city) VALUES ('Green Meadows', 'Pune');
+# 2. Start the server in one terminal:
+uvicorn app.main:app --reload
+# 3. Run the smoke test in another terminal:
+python scripts/smoke_test.py --base-url http://localhost:8000 --society-id 1
+```
+
+It registers fresh test users (random phone numbers each run, so it's safe to re-run), then walks through registration, login, posting a meal, browsing the feed, the full order lifecycle (place → reconfirm → pickup), ratings, the no-show reliability scoring, and cancellations — printing a PASS/FAIL line for each check and a summary at the end. Exits non-zero if anything fails, so it's CI-friendly too.
+
