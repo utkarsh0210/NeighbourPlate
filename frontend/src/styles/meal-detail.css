@@ -1,0 +1,121 @@
+.back-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.back-btn:hover {
+  color: var(--accent-turmeric);
+}
+
+.meal-detail {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-tin);
+}
+
+.meal-detail__seam {
+  height: 8px;
+  background: linear-gradient(to bottom, rgba(245, 239, 228, 0.06), rgba(245, 239, 228, 0) 60%);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.meal-detail__body {
+  padding: 18px 16px;
+}
+
+.meal-detail__dish {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+
+.meal-detail__description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.meal-detail__cook-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--border-hairline);
+}
+
+.meal-detail__cook-name {
+  font-weight: 500;
+  margin: 0;
+  font-size: 14px;
+}
+
+.meal-detail__cook-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 2px 0 0;
+}
+
+.meal-detail__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0;
+}
+
+.meal-detail__fact dt {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+}
+
+.meal-detail__fact dd {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.order-panel {
+  margin-top: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+
+.order-panel__note {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.order-success {
+  margin-top: 16px;
+  background: rgba(107, 154, 92, 0.1);
+  border: 1px solid var(--accent-leaf-dim);
+  border-radius: var(--radius-card);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.order-success h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+
+.order-success p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+}

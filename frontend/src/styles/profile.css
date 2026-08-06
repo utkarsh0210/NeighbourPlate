@@ -1,0 +1,86 @@
+.profile-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: 24px 18px;
+  text-align: center;
+  box-shadow: var(--shadow-tin);
+}
+
+.profile-card__avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-turmeric);
+  color: var(--text-on-accent);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.profile-card__name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.profile-card__house {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+}
+
+.profile-card__stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 20px 0;
+}
+
+.profile-card__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-card__stat-value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--accent-turmeric);
+}
+
+.profile-card__stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.profile-card__details {
+  text-align: left;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.profile-card__details div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.profile-card__details dt {
+  color: var(--text-muted);
+}
+
+.profile-card__details dd {
+  margin: 0;
+  color: var(--text-primary);
+}

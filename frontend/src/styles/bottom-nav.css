@@ -1,0 +1,58 @@
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--max-content-width);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-hairline);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  transition: color 120ms ease;
+}
+
+.bottom-nav__item--active {
+  color: var(--accent-turmeric);
+}
+
+/* The FAB is styled like the clasp/handle on a tiffin carrier — a raised,
+   circular latch that sits proud of the row it's docked in. */
+.bottom-nav__fab {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-turmeric);
+  color: var(--text-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(231, 162, 61, 0.35);
+  transform: translateY(-10px);
+  transition: transform 120ms ease;
+  flex-shrink: 0;
+}
+
+.bottom-nav__fab:hover {
+  transform: translateY(-12px);
+}
+
+.bottom-nav__fab:active {
+  transform: translateY(-8px);
+}
