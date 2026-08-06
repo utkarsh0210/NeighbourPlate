@@ -141,6 +141,26 @@ def mark_no_show(
     return order
 
 
+@router.get("/for-meal/{meal_id}", response_model=list[OrderOut])
+def list_orders_for_meal(
+    meal_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    meal = db.query(Meal).filter(Meal.id == meal_id).first()
+    if meal is None:
+        raise NotFoundError("Meal not found.")
+    if meal.cook_id != current_user.id:
+        raise PermissionDeniedError("This isn't your meal.")
+
+    return (
+        db.query(Order)
+        .filter(Order.meal_id == meal_id)
+        .order_by(Order.created_at.desc())
+        .all()
+    )
+
+
 @router.get("/mine", response_model=list[OrderOut])
 def list_my_orders(
     current_user: User = Depends(get_current_user),
