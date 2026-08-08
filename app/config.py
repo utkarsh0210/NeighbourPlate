@@ -22,6 +22,13 @@ class Settings(BaseSettings):
 
     # --- Database ---
     database_url: str
+    # Off by default. Set SQL_ECHO=true in .env only when actively debugging
+    # a specific query — it prints every SQL statement SQLAlchemy runs.
+    sql_echo: bool = False
+
+    # --- Logging ---
+    # Controls the app's own log verbosity. Independent of sql_echo above.
+    log_level: str = "INFO"  # DEBUG | INFO | WARNING | ERROR
 
     # --- Auth / Security ---
     secret_key: str

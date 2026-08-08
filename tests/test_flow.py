@@ -118,6 +118,27 @@ def test_full_order_lifecycle_success(client, society_id):
     assert r.status_code == 409
 
 
+def test_cook_can_list_orders_for_own_meal(client, society_id):
+    cook_token = _register(client, society_id, "1111111111", "A-10")
+    buyer_token = _register(client, society_id, "2222222222", "B-4")
+
+    r = client.post("/api/v1/meals", json=_meal_payload(), headers=_auth_headers(cook_token))
+    meal_id = r.json()["id"]
+    r = client.post(
+        "/api/v1/orders", json={"meal_id": meal_id, "quantity": 1}, headers=_auth_headers(buyer_token)
+    )
+    order_id = r.json()["id"]
+
+    r = client.get(f"/api/v1/orders/for-meal/{meal_id}", headers=_auth_headers(cook_token))
+    assert r.status_code == 200
+    assert len(r.json()) == 1
+    assert r.json()[0]["id"] == order_id
+
+    # A different user (not the cook) shouldn't be able to see this
+    r = client.get(f"/api/v1/orders/for-meal/{meal_id}", headers=_auth_headers(buyer_token))
+    assert r.status_code == 403
+
+
 def test_no_show_lowers_reliability_score(client, society_id):
     cook_token = _register(client, society_id, "1111111111", "A-10")
     buyer_token = _register(client, society_id, "2222222222", "B-4")
